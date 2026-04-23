@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EthosLink — NGO Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f4f6f8;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+    header {
+      background: #0f6e56;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 600; }
+    header span { font-size: 0.85rem; opacity: 0.75; }
+    .container { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    /* Upload section */
+    .upload-card {
+      background: white;
+      border-radius: 12px;
+      border: 2px dashed #ccc;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .upload-card:hover { border-color: #1d9e75; }
+    .upload-card h2 { font-size: 1.05rem; margin-bottom: 0.4rem; }
+    .upload-card p { font-size: 0.85rem; color: #666; margin-bottom: 1rem; }
+    #file-input { display: none; }
+    .btn {
+      background: #1d9e75;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #0f6e56; }
+    .btn:disabled { background: #aaa; cursor: not-allowed; }
+
+    /* Preview */
+    #preview-section { margin-bottom: 2rem; display: none; }
+    #preview-img { max-width: 100%; border-radius: 8px; border: 1px solid #ddd; }
+    #status-msg {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #555;
+      text-align: center;
+    }
+
+    
+
+    /* Dashboard */
+    #dashboard { display: none; }
+    #dashboard h2 { font-size: 1.1rem; margin-bottom: 1rem; color: #333; }
+    .issue-card {
+      background: white;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.75rem;
+      border-left: 4px solid #ccc;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .issue-card.HIGH  { border-left-color: #e24b4a; }
+    .issue-card.MEDIUM { border-left-color: #ef9f27; }
+    .issue-card.LOW   { border-left-color: #1d9e75; }
+    .issue-title { font-weight: 500; font-size: 0.97rem; margin-bottom: 0.25rem; }
+    .issue-detail { font-size: 0.82rem; color: #666; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+    .badge.HIGH   { background: #fcebeb; color: #a32d2d; }
+    .badge.MEDIUM { background: #faeeda; color: #854f0b; }
+    .badge.LOW    { background: #e1f5ee; color: #0f6e56; }
+
+    /* Extracted text (collapsible) */
+    #raw-text-section { margin-bottom: 2rem; display: none; }
+    details summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: #888;
+      user-select: none;
+      margin-bottom: 0.5rem;
+    }
+    #raw-text {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 1rem;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      color: #444;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>EthosLink</h1>
+      <span>NGO Survey Dashboard — Phase 1 Prototype</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Upload Card -->
+    <div class="upload-card" onclick="document.getElementById('file-input').click()">
+      <h2>Upload a Paper Survey Photo</h2>
+      <p>Photograph a handwritten survey and upload it here. AI will read and extract community issues.</p>
+      
+      
+      <input type="file" id="file-input" accept="image/*" capture="environment" onchange="handleFileUpload(event)" />
+      <input type="file" id="file-input-gallery" accept="image/*" onchange="handleFileUpload(event)" style="display:none" />
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+  <button class="btn" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
+    Take Photo
+  </button>
+  <button class="btn" style="background:#085041;" onclick="event.stopPropagation(); document.getElementById('file-input-gallery').click()">
+    Upload from Files
+  </button>
+</div>
+    </div>
+
+    <!-- Image Preview -->
+    <div id="preview-section">
+      <img id="preview-img" src="" alt="Survey preview" />
+      <div style="text-align:center; margin-top: 1rem;">
+        <button class="btn" id="analyze-btn" onclick="analyzeSurvey()">Analyze Survey</button>
+      </div>
+      <p id="status-msg"></p>
+    </div>
+
+    <!-- Raw OCR text (collapsible) -->
+    <div id="raw-text-section">
+      <details>
+        <summary>Show extracted raw text from survey</summary>
+        <pre id="raw-text"></pre>
+      </details>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard">
+      <h2>Extracted Community Issues</h2>
+      <div id="issues-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
